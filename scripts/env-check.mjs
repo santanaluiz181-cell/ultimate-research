@@ -10,6 +10,7 @@ import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { resolveDeslopInstallation, loadDeslopSdk, BRIDGE_EXTENDED_TOOLS } from "./deslop-bridge.mjs";
+import { resolveLast30DaysEngine } from "./last30days-bridge.mjs";
 
 export async function auditToolAvailability(options = {}) {
   const home = options.homeDir || homedir();
@@ -105,6 +106,7 @@ export async function auditToolAvailability(options = {}) {
       cliPath: deslopLoc.cliJs,
       ...deslopSdkStatus
     },
+    last30daysEngine: resolveLast30DaysEngine(),
     nativeAntigravityCapabilities: {
       searchWebNative: true,
       subagentsNative: true,

@@ -503,3 +503,95 @@ export interface MultipolarCoverageAuditResult {
   arabicIncluded: boolean;
 }
 
+export type PulseDepth = "quick" | "default" | "deep";
+
+export type PulseEmitFormat = "compact" | "json" | "md" | "html" | "brief" | "context";
+
+export type PulseSourceName =
+  | "reddit"
+  | "hn"
+  | "polymarket"
+  | "youtube"
+  | "github"
+  | "bluesky"
+  | "arxiv"
+  | "techmeme"
+  | "devto"
+  | "v2ex"
+  | "juejin"
+  | "web"
+  | "x"
+  | "tiktok"
+  | "instagram"
+  | "linkedin"
+  | "xiaohongshu";
+
+export interface Last30DaysPulseOptions {
+  days?: number | undefined;
+  depth?: PulseDepth | undefined;
+  sources?: readonly PulseSourceName[] | undefined;
+  emit?: PulseEmitFormat | undefined;
+  cleanRoom?: boolean | undefined;
+  allowBrowserCookies?: boolean | undefined;
+  hiringSignals?: boolean | undefined;
+  competitors?: boolean | undefined;
+  store?: boolean | undefined;
+  subreddits?: readonly string[] | undefined;
+}
+
+export interface Last30DaysPulsePlan {
+  protocolVersion: "2.4.0";
+  upstreamEngine: "last30days-v4.8.1";
+  topic: string;
+  days: number;
+  depth: PulseDepth;
+  isComparative: boolean;
+  comparativeEntities?: [string, string] | undefined;
+  cleanRoomIsolation: boolean;
+  sources: PulseSourceName[];
+  zeroKeySources: PulseSourceName[];
+  optionalByokSources: PulseSourceName[];
+  cliArgs: string[];
+  epistemicRules: string[];
+}
+
+export interface RawPulseItem {
+  platform: string;
+  title: string;
+  url: string;
+  text: string;
+  publishedAt?: string | undefined;
+  upvotes?: number | undefined;
+  comments?: number | undefined;
+  views?: number | undefined;
+  probability?: number | undefined;
+  isOfficialOrPrimary?: boolean | undefined;
+}
+
+export interface TriagedPulseItem extends RawPulseItem {
+  classification: SlopClassification;
+  ontologicalType: OntologicalClaimType;
+  evidenceGrade: EvidenceGrade;
+  downgradeReasons: string[];
+  rankScore: number;
+}
+
+export interface PulseTriageOptions {
+  maxSlopScore?: number | undefined;
+  dropSuspicious?: boolean | undefined;
+}
+
+export interface PulseTriageReport {
+  kept: TriagedPulseItem[];
+  discarded: TriagedPulseItem[];
+  stats: {
+    total: number;
+    keptCount: number;
+    discardedCount: number;
+    slopFilteredCount: number;
+    platformsCovered: string[];
+    platformDiversityCount: number;
+    hasPredictionMarketSignal: boolean;
+  };
+}
+

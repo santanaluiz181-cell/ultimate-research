@@ -40,7 +40,8 @@
         "FACT_CHECKING",
         "MULTIPOLAR_EXCAVATION",
         "HYPERRESEARCH_DRACO",
-        "ELEPHANT_GOLDFISH"
+        "ELEPHANT_GOLDFISH",
+        "LAST30DAYS_PULSE"
       ]
     },
     "workflow_variant": {
@@ -57,7 +58,8 @@
         "competitive-intelligence",
         "multipolar-excavation",
         "hyperresearch-pipeline",
-        "elephant-goldfish-adversarial"
+        "elephant-goldfish-adversarial",
+        "last30days-pulse"
       ]
     },
     "intent": {
@@ -97,7 +99,9 @@
               "market_filing",
               "technical_community",
               "small_web_archaeology",
-              "multipolar_local_source"
+              "multipolar_local_source",
+              "social_community_pulse",
+              "prediction_market_odds"
             ]
           }
         }
@@ -119,7 +123,8 @@
               "LANE_B_CONTEMPORARY",
               "LANE_C_OFFICIAL_VALIDATION",
               "LANE_D_SMALL_WEB_ARCHAEOLOGY",
-              "LANE_E_MULTIPOLAR_POLYGLOT"
+              "LANE_E_MULTIPOLAR_POLYGLOT",
+              "LANE_F_REALTIME_30D_PULSE"
             ]
           }
         },
@@ -161,7 +166,8 @@
               "adversarial_dissent",
               "community_edge_cases",
               "small_web_firsthand",
-              "multipolar_non_us"
+              "multipolar_non_us",
+              "realtime_social_pulse"
             ]
           },
           "queries": {
@@ -245,6 +251,28 @@
         "include_arabic": { "type": "boolean" },
         "include_global_south": { "type": "boolean" },
         "native_terms_by_lang": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "last30days_config": {
+      "type": "object",
+      "required": ["days", "depth", "sources", "clean_room"],
+      "properties": {
+        "days": { "type": "integer", "minimum": 1, "maximum": 365 },
+        "depth": { "type": "string", "enum": ["quick", "default", "deep"] },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "comparative_entities": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string" }
+        },
+        "clean_room": { "type": "boolean" },
+        "hiring_signals": { "type": "boolean" },
+        "competitors": { "type": "boolean" }
       },
       "additionalProperties": false
     }

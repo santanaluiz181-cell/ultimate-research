@@ -3,25 +3,31 @@ import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { DeslopSearch } from "./pipeline.js";
 import { formatMultipolarPlanTerminal } from "./multipolar.js";
+import { formatPulsePlanTerminal } from "./pulse.js";
 import { formatCertificateTerminal } from "./verifier.js";
 import type {
 
   CommunityChannelName,
   CommunityProfile,
   DorkOptions,
+  Last30DaysPulseOptions,
   MultipolarExcavationOptions,
   MultipolarJurisdictionCode,
+  PulseDepth,
+  PulseEmitFormat,
+  PulseSourceName,
   RawSearchResult,
   SearchEngine,
   TemporalEra
 } from "./types.js";
 
 const HELP_TEXT = `
-deslop - Clean Human-Era Search, Split-Horizon, Multipolar Excavation & Anti-Slop Utility
+deslop - Clean Human-Era Search, Split-Horizon, Multipolar Excavation, Last30Days Pulse & Anti-Slop Utility
 
 USAGE:
   deslop query "<search terms>" [--split | --split-horizon] [options]
   deslop excavate "<search terms>" [--jurisdictions DE,BR,CN,...] [--clean-room] [--no-clean-room] [--period-years <N>] [--use-case "<goal>"] [--engine <name>] [--json]
+  deslop pulse "<topic>" [--days <1..365>] [--quick | --deep] [--sources reddit,hn,polymarket,...] [--clean-room] [--hiring-signals] [--competitors] [--emit compact|json|md|html|brief] [--json]
   deslop live "<search terms>" [--split | --split-horizon] [--before-year <YYYY>] [--limit <N>] [--json]
   deslop split "<search terms>" [--plan] [--before-year <YYYY>] [--limit <N>] [--json]
   deslop routes "<search terms>" [options]
@@ -92,6 +98,14 @@ async function runCli(argv: string[]): Promise<number> {
       "no-clean-room": { type: "boolean", default: false },
       "period-years": { type: "string" },
       "use-case": { type: "string" },
+      days: { type: "string" },
+      quick: { type: "boolean", default: false },
+      deep: { type: "boolean", default: false },
+      sources: { type: "string" },
+      emit: { type: "string" },
+      "hiring-signals": { type: "boolean", default: false },
+      competitors: { type: "boolean", default: false },
+      subreddits: { type: "string" },
       strict: { type: "boolean", default: false },
       json: { type: "boolean", default: false },
       help: { type: "boolean", short: "h", default: false }
@@ -150,6 +164,51 @@ async function runCli(argv: string[]): Promise<number> {
     values.limit !== undefined ? Number(values.limit) : 4;
   const maxSlopScore =
     values["max-slop"] !== undefined ? Number(values["max-slop"]) : 0.59;
+
+  if (subcommand === "pulse") {
+    if (restQuery.length === 0) {
+      throw new Error("Missing topic. Usage: deslop pulse \"<topic>\"");
+    }
+    const opts: Last30DaysPulseOptions = {};
+    if (values.days !== undefined) {
+      const parsedDays = Number(values.days);
+      if (Number.isFinite(parsedDays) && parsedDays > 0) {
+        opts.days = parsedDays;
+      }
+    }
+    if (values.quick === true) {
+      opts.depth = "quick" as PulseDepth;
+    } else if (values.deep === true) {
+      opts.depth = "deep" as PulseDepth;
+    }
+    const srcList = splitCsv(values.sources);
+    if (srcList !== undefined) {
+      opts.sources = srcList.map((s) => s.toLowerCase()) as PulseSourceName[];
+    }
+    if (values.emit !== undefined) {
+      opts.emit = values.emit as PulseEmitFormat;
+    }
+    if (values["clean-room"] === true) {
+      opts.cleanRoom = true;
+    }
+    if (values["hiring-signals"] === true) {
+      opts.hiringSignals = true;
+    }
+    if (values.competitors === true) {
+      opts.competitors = true;
+    }
+    const subList = splitCsv(values.subreddits);
+    if (subList !== undefined) {
+      opts.subreddits = subList;
+    }
+    const plan = deslop.planPulse(restQuery, opts);
+    if (values.json) {
+      process.stdout.write(`${JSON.stringify(plan, null, 2)}\n`);
+    } else {
+      process.stdout.write(`${formatPulsePlanTerminal(plan)}\n`);
+    }
+    return 0;
+  }
 
   if (subcommand === "excavate") {
     if (restQuery.length === 0) {

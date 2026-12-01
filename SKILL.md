@@ -4,14 +4,15 @@ description: >-
   Motor unificado de pesquisa profunda, investigacao iterativa, auditoria epistemica ARS,
   cofre persistente Hyperresearch (DRACO Benchmark #1, score 77.7), blindagem adversarial
   Elephant-Goldfish (contexto zero e mutacao de alegacoes), Escavacao Multipolar Poliglota
-  15+ jurisdicoes + Small Web + Clean-Room Isolation (Mode 11) e auto-otimizacao recursiva
-  Google Harness² v2.3 SUPERUPGRADE para o Google Antigravity. Unifica /ultimate-research,
-  /elephant-goldfish e /hyperresearch.
+  15+ jurisdicoes + Small Web + Clean-Room (Mode 11), pulso multi-plataforma em tempo real
+  /last30days v4.8.1 (Reddit, HN, Polymarket, YouTube, GitHub, Bluesky, Web - Mode 12) e
+  auto-otimizacao recursiva Google Harness² v2.4 SUPERUPGRADE para o Google Antigravity.
+  Unifica /ultimate-research, /elephant-goldfish, /hyperresearch e /last30days.
 ---
 
-# Ultimate Research Engine 2.3 SUPERUPGRADE (`ultimate-research`)
+# Ultimate Research Engine 2.4 SUPERUPGRADE (`ultimate-research`)
 
-Motor adaptativo supremo de investigacao e auditoria epistemica para o Google Antigravity. Unifica oito camadas cognitivas sob um unico orquestrador de comando:
+Motor adaptativo supremo de investigacao e auditoria epistemica para o Google Antigravity. Unifica nove camadas cognitivas sob um unico orquestrador de comando:
 
 1. **Search Intelligence** (*Perplexity Prompting*): engenharia de consultas cirurgicas (2-3 termos), ancoras temporais numericas e roteamento multi-perspectiva ([references/perplexity-prompting.md](./references/perplexity-prompting.md)).
 2. **Clean Search & Split-Horizon** (*Super Deslop Search*): dorking temporal anti-slop com orcamento de operadores, roteamento comunitario e Split-Horizon 3-Lanes ([references/deslop-methodology.md](./references/deslop-methodology.md) e [references/temporal-research.md](./references/temporal-research.md)).
@@ -21,6 +22,7 @@ Motor adaptativo supremo de investigacao e auditoria epistemica para o Google An
 6. **Adversarial Stress & Claim Mutation Testing** (*Elephant-Goldfish Dual Model + Uncle Bob Gates*): a Queen (Elefante) sintetiza com memoria integral; em seguida, purga o contexto e aciona 3 Goldfish (`flash_lite`, contexto zero) aplicando mutacao de alegacoes (polaridade, valores e causa) e os 5 portoes objetivos ([references/elephant-goldfish-architecture.md](./references/elephant-goldfish-architecture.md), [references/uncle-bob-verification-gates.md](./references/uncle-bob-verification-gates.md) e [workflows/elephant-goldfish-adversarial.md](./workflows/elephant-goldfish-adversarial.md)).
 7. **Adaptive Meta-Optimization & 5 MCP Connectors** (*Google Harness² + Connector Registry*): auditoria pre-voo com [`scripts/env-check.mjs`](./scripts/env-check.mjs), poda dinamica de tools ociosas, roteamento honesto dos 5 conectores MCP ([references/mcp-connectors-registry.md](./references/mcp-connectors-registry.md)) e consolidacao no ReasoningBank ([references/google-harness-loop.md](./references/google-harness-loop.md)).
 8. **Multipolar Polyglot, Small-Web Archaeology & Clean-Room Excavation** (*Mode 11 Superupgrade*): isolamento Clean-Room (`--clean-room`), Etapa 0 (`1 Dominante + 2 Rivais + Lexico Nativo`), escavacao em 6 estratos (`Surface + Cui Bono`, ciencia/retratacoes, comunidades, garimpo Tumblr/Blogger/Wayback, 15+ jurisdicoes + mundo arabe + Sul Global em idioma original com `[Original + Traducao]`), triparticao `FATO | INTERPRETACAO | RELATO`, graus `A-D` e *Steelman* minoritario ([references/multipolar-polyglot-excavation.md](./references/multipolar-polyglot-excavation.md) e [workflows/multipolar-excavation.md](./workflows/multipolar-excavation.md)).
+9. **Real-Time 30-Day Multi-Platform Pulse** (*Embedded `/last30days` v4.8.1 Engine - Mode 12*): coleta em tempo real (ultimos 1-365 dias, padrao 30d) em Reddit (upvotes/comentarios reais), Hacker News, Polymarket (odds reais), YouTube (`yt-dlp`), GitHub, Bluesky e Web (mais BYOK opcional X/TikTok/Instagram), comparativos `A vs B`, Watchlist SQLite e triagem Anti-Slop com teto `RELATO` Grau C via [`scripts/last30days-bridge.mjs`](./scripts/last30days-bridge.mjs) ([references/last30days-pulse-engine.md](./references/last30days-pulse-engine.md) e [workflows/last30days-pulse.md](./workflows/last30days-pulse.md)).
 
 > **Regra de Divulgacao Progressiva:** Carregue **apenas** o workflow e as referencias exigidos pelo modo ativo. Nunca despeje todos os arquivos no contexto de uma so vez.
 
@@ -59,6 +61,7 @@ Classifique a solicitacao e carregue **somente** o workflow correspondente ([ref
 | **MODE 9: HYPERRESEARCH DRACO** | Investigacao exaustiva em 16 etapas com cofre persistente | **3 a 8 / onda** | Cofre + OA + Ensemble | [`workflows/hyperresearch-pipeline.md`](./workflows/hyperresearch-pipeline.md) |
 | **MODE 10: ELEPHANT-GOLDFISH** | Auditoria adversarial pura com contexto zero e mutacao | **3 Goldfish** | Auditoria Cega | [`workflows/elephant-goldfish-adversarial.md`](./workflows/elephant-goldfish-adversarial.md) |
 | **MODE 11: MULTIPOLAR EXCAVATION** | Clean-Room, Cui Bono, Small Web, 15+ paises/Sul Global, Graus A-D e Steelman | **3 a 5 / onda** | Lanes A-E (Poliglota) | [`workflows/multipolar-excavation.md`](./workflows/multipolar-excavation.md) |
+| **MODE 12: LAST30DAYS PULSE** | Tendencias 30d, Reddit/HN/Polymarket/YouTube/GitHub/Bluesky, `A vs B`, Watchlist | **Motor Python + 1-3** | Lanes B + C + F (30d) | [`workflows/last30days-pulse.md`](./workflows/last30days-pulse.md) |
 
 ---
 
@@ -66,7 +69,7 @@ Classifique a solicitacao e carregue **somente** o workflow correspondente ([ref
 
 1. **FASE 1 (Intent & Harness² Tool Pruning):** Extraia objetivo, recorte temporal e pode conectores/skills fora de escopo ([references/google-harness-loop.md](./references/google-harness-loop.md)).
 2. **FASE 2 (Research Planning & Vault Search):** Consulte [`scripts/vault.mjs`](./scripts/vault.mjs) `search` (ou `--clean-room` no Modo 11 para zerar vies de memoria) e estruture o plano (incluindo `1 Dominante + 2 Rivais + Lexico Nativo`) em [`templates/research-plan.md`](./templates/research-plan.md) / [`schemas/research-plan.schema.json`](./schemas/research-plan.schema.json).
-3. **FASE 3 (Query Engineering):** Consulte [`references/perplexity-prompting.md`](./references/perplexity-prompting.md) e `deslop excavate` para dorks Small Web (`tumblr.com`, `blogspot.com`, `web.archive.org`) e 15+ jurisdicoes nativas + Sul Global + mundo arabe.
+3. **FASE 3 (Query Engineering):** Consulte [`references/perplexity-prompting.md`](./references/perplexity-prompting.md), `deslop excavate` (Small Web + 15+ jurisdicoes nativas) e `deslop pulse` / [`scripts/last30days-bridge.mjs`](./scripts/last30days-bridge.mjs) (pulso vivo 30 dias em Reddit/HN/Polymarket/YouTube/GitHub/Bluesky).
 4. **FASE 4 (Source Discovery, Cui Bono & OA Recovery):** Mapeie quem sustenta e quem lucra (`Cui Bono`), cheque financiamento/retratacoes e recupere papers em Acesso Aberto (Europe PMC / Unpaywall).
 5. **FASE 5 (Deslop Processing):** Aplique [`references/deslop-methodology.md`](./references/deslop-methodology.md) e [`references/temporal-research.md`](./references/temporal-research.md).
 6. **FASE 6 (Parallel Investigation & Vault Ingestion):** Subagentes salvam notas estruturadas no cofre via `node scripts/vault.mjs store` usando [`templates/source-audit.md`](./templates/source-audit.md).

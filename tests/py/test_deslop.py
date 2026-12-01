@@ -344,6 +344,91 @@ Check CVE-2021-4034 and RFC 9110 section 5.
         self.assertFalse(parsed_exc.clean_room)
         self.assertEqual(parsed_exc.jurisdictions, "DE,BR")
 
+    def test_pulse_plan_triage_and_engine_diagnose(self) -> None:
+        from deslop_search import (
+            Last30DaysPulseOptions,
+            RawPulseItem,
+            deslop_pulse,
+            triage_pulse_items,
+        )
+
+        plan = deslop_pulse("Claude Code vs Codex")
+        self.assertEqual(plan.protocol_version, "2.4.0")
+        self.assertEqual(plan.upstream_engine, "last30days-v4.8.1")
+        self.assertEqual(plan.days, 30)
+        self.assertTrue(plan.is_comparative)
+        self.assertEqual(plan.comparative_entities, ("Claude Code", "Codex"))
+        self.assertIn("--no-browser-cookies", plan.cli_args)
+        self.assertNotIn("--no-research-persistence", plan.cli_args)
+
+        clean = deslop_pulse(
+            "rust async", Last30DaysPulseOptions(clean_room=True, store=True, days=9999)
+        )
+        self.assertIn("--no-research-persistence", clean.cli_args)
+        self.assertNotIn("--store", clean.cli_args)
+        self.assertEqual(clean.days, 365)
+
+        with self.assertRaises(ValueError):
+            deslop_pulse("   \u200b ")
+        with self.assertRaises(ValueError):
+            deslop_pulse("ok", Last30DaysPulseOptions(sources=("notasource",)))  # type: ignore[arg-type]
+
+        report = triage_pulse_items(
+            [
+                RawPulseItem(
+                    platform="web",
+                    title="Ultimate Guide 2026",
+                    url="https://codegrepper.com/code-examples/foo",
+                    text="In today's fast-paced digital landscape, let's dive deep.",
+                ),
+                RawPulseItem(
+                    platform="reddit",
+                    title="Switched from Codex to Claude Code",
+                    url="https://www.reddit.com/r/ClaudeAI/comments/abc/x/",
+                    text="Ran both on a 40k LOC repo; Codex timed out on the build.",
+                    upvotes=100000,
+                    comments=50000,
+                ),
+                RawPulseItem(
+                    platform="polymarket",
+                    title="Will X ship?",
+                    url="https://polymarket.com/event/x",
+                    text="Odds 62% yes",
+                    probability=0.62,
+                ),
+            ]
+        )
+        self.assertGreaterEqual(report.stats["slopFilteredCount"], 1)
+        reddit = next(i for i in report.kept if i.platform == "reddit")
+        self.assertEqual(reddit.ontological_type, "RELATO")
+        self.assertEqual(reddit.evidence_grade, "C")
+        market = next(i for i in report.kept if i.platform == "polymarket")
+        self.assertEqual(market.ontological_type, "FATO")
+        self.assertTrue(report.stats["hasPredictionMarketSignal"])
+
+        parsed = build_parser().parse_args(
+            ["pulse", "ai agents", "--days", "14", "--deep", "--clean-room", "--json"]
+        )
+        self.assertEqual(parsed.subcommand, "pulse")
+        self.assertEqual(parsed.days, 14)
+        self.assertTrue(parsed.deep)
+        self.assertTrue(parsed.clean_room)
+
+        engine = ROOT_DIR / "engines" / "last30days" / "scripts" / "last30days.py"
+        if sys.version_info >= (3, 12) and engine.exists():
+            import subprocess
+
+            proc = subprocess.run(
+                [sys.executable, str(engine), "--diagnose", "--no-browser-cookies"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=120,
+                env={**__import__("os").environ, "LAST30DAYS_MEMORY_DIR": ""},
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn('"safe": true', proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,9 +6,15 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from .models import DorkOptions, MultipolarExcavationOptions, RawSearchResult
+from .models import (
+    DorkOptions,
+    Last30DaysPulseOptions,
+    MultipolarExcavationOptions,
+    RawSearchResult,
+)
 from .multipolar import format_multipolar_plan_terminal
 from .pipeline import DeslopSearch
+from .pulse import format_pulse_plan_terminal
 
 
 def _split_csv(value: str | None) -> tuple[str, ...]:
@@ -123,6 +129,26 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["google", "duckduckgo", "brave", "kagi", "searxng", "bing"],
     )
     e_parser.add_argument("--json", action="store_true")
+
+    p_parser = sub.add_parser(
+        "pulse",
+        help="Build a privacy-safe Layer 9 / Mode 12 last30days v4.8.1 Real-Time 30-Day Pulse plan",
+    )
+    p_parser.add_argument("terms", nargs="+", help="Topic or 'A vs B' comparison")
+    p_parser.add_argument("--days", type=int, default=30)
+    p_parser.add_argument("--quick", action="store_true")
+    p_parser.add_argument("--deep", action="store_true")
+    p_parser.add_argument("--sources", default=None, help="Comma-separated pulse sources")
+    p_parser.add_argument(
+        "--emit",
+        default="compact",
+        choices=["compact", "json", "md", "html", "brief", "context"],
+    )
+    p_parser.add_argument("--clean-room", dest="clean_room", action="store_true", default=False)
+    p_parser.add_argument("--hiring-signals", dest="hiring_signals", action="store_true", default=False)
+    p_parser.add_argument("--competitors", action="store_true", default=False)
+    p_parser.add_argument("--subreddits", default=None)
+    p_parser.add_argument("--json", action="store_true")
 
     return parser
 
@@ -289,6 +315,28 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(json.dumps(plan_exc.to_dict(), indent=2, ensure_ascii=False))
         else:
             print(format_multipolar_plan_terminal(plan_exc))
+        return 0
+
+    if args.subcommand == "pulse":
+        raw_topic = " ".join(args.terms).strip()
+        depth = "quick" if args.quick else ("deep" if args.deep else "default")
+        src_tuple = tuple(s.lower() for s in _split_csv(args.sources))
+        sub_tuple = _split_csv(args.subreddits)
+        opts_pulse = Last30DaysPulseOptions(
+            days=args.days,
+            depth=depth,  # type: ignore[arg-type]
+            sources=src_tuple,  # type: ignore[arg-type]
+            emit=args.emit,
+            clean_room=bool(args.clean_room),
+            hiring_signals=bool(args.hiring_signals),
+            competitors=bool(args.competitors),
+            subreddits=sub_tuple,
+        )
+        plan_pulse = deslop.plan_pulse(raw_topic, opts_pulse)
+        if args.json:
+            print(json.dumps(plan_pulse.to_dict(), indent=2, ensure_ascii=False))
+        else:
+            print(format_pulse_plan_terminal(plan_pulse))
         return 0
 
     return 1

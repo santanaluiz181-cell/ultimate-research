@@ -1,9 +1,9 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "name": "ultimate-research",
-  "version": "2.3.0",
-  "displayName": "Ultimate Research SUPERUPGRADE: Multipolar Polyglot Excavation, DRACO #1, Hyperresearch Vault, Elephant-Goldfish & 5 MCP Connectors",
-  "description": "The Ultimate Research Engine: Intercepts search queries with temporal bounds and anti-slop filters, executes 6-stratum Clean-Room Multipolar Polyglot & Small-Web Deep Excavation (15+ jurisdictions, Arabic & Global South), DRACO #1 16-step deep research, persistent Zettelkasten research vaults, ARS citation verification, zero-context Elephant-Goldfish adversarial attacks, and Google Research Harness² recursive optimization.",
+  "version": "2.4.0",
+  "displayName": "Ultimate Research SUPERUPGRADE v2.4: 9 Layers & 12 Modes (DRACO #1, /last30days Pulse, Multipolar Polyglot, Vault & Elephant-Goldfish)",
+  "description": "The Ultimate Research Engine: Unifies Split-Horizon anti-slop search, 6-stratum Clean-Room Multipolar Polyglot & Small-Web Excavation (15+ jurisdictions, Arabic & Global South), Embedded /last30days v4.8.1 Real-Time 30-Day Multi-Platform Pulse (Reddit, HN, Polymarket, YouTube, GitHub, Bluesky, Web), DRACO #1 16-step deep research, Persistent Zettelkasten Vault, ARS citation verification, zero-context Elephant-Goldfish adversarial attacks, and Google Research Harness².",
   "license": "MIT",
   "author": "Antigravity Engineering / Ultimate Research Contributors",
   "homepage": "https://github.com/santanaluiz181-cell/ultimate-research",
@@ -24,7 +24,9 @@
     "typescript": "./dist/index.js",
     "mcpTools": "./dist/mcp-tools.js",
     "python": "./python/deslop_search/__init__.py",
-    "vault": "./scripts/vault.mjs"
+    "vault": "./scripts/vault.mjs",
+    "last30daysBridge": "./scripts/last30days-bridge.mjs",
+    "last30daysEngine": "./engines/last30days/scripts/last30days.py"
   },
   "dataFiles": {
     "blocklist": "./data/blocklist.json",
@@ -315,6 +317,71 @@
         },
         "required": [
           "query"
+        ]
+      }
+    },
+    {
+      "name": "deslop_last30days_pulse",
+      "description": "Builds a privacy-safe (--no-browser-cookies) Layer 9 / Mode 12 last30days v4.8.1 Real-Time 30-Day Multi-Platform Pulse execution plan across Reddit, HN, Polymarket, YouTube, GitHub, Bluesky, Web, and optional BYOK social adapters with anti-slop and ontological Grade C capping.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "Topic or 'A vs B' comparative query."
+          },
+          "days": {
+            "type": "integer",
+            "default": 30
+          },
+          "depth": {
+            "type": "string",
+            "enum": [
+              "quick",
+              "default",
+              "deep"
+            ],
+            "default": "default"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "emit": {
+            "type": "string",
+            "enum": [
+              "compact",
+              "json",
+              "md",
+              "html",
+              "brief",
+              "context"
+            ],
+            "default": "compact"
+          },
+          "clean_room": {
+            "type": "boolean",
+            "default": false
+          },
+          "hiring_signals": {
+            "type": "boolean",
+            "default": false
+          },
+          "competitors": {
+            "type": "boolean",
+            "default": false
+          },
+          "subreddits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "topic"
         ]
       }
     }

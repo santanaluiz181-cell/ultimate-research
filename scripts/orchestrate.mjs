@@ -77,6 +77,17 @@ const CANONICAL_MULTIPOLAR_JURISDICTIONS = [
   "DE", "IT", "FR", "CN", "JP", "KR", "SG", "IN", "MX", "BR", "TR", "NO", "DK", "ARAB", "GLOBAL_SOUTH"
 ];
 
+const LAST30DAYS_TRIGGERS = [
+  "last30days", "last 30 days", "ultimos 30 dias", "nos ultimos dias",
+  "essa semana", "este mes", "trending", "em alta", "o que estao falando",
+  "o que tao falando", "polymarket", "sentimento no reddit", "watchlist",
+  "pulso social", "realtime pulse", "hiring signals", "sinais de contratacao"
+];
+
+const DEFAULT_PULSE_SOURCES = [
+  "reddit", "hn", "polymarket", "youtube", "github", "bluesky", "web"
+];
+
 const QUICK_QUESTION_STARTERS = [
   /^(qual|quais|quando|quem|onde|quanto|what|which|when|who|where)\b/i
 ];
@@ -107,6 +118,11 @@ export function detectResearchMode(rawPrompt, explicitMode) {
   const multipolarHits = MULTIPOLAR_TRIGGERS.filter((t) => matchesTerm(norm, t)).length;
   if (multipolarHits >= 2) {
     return { mode: "MULTIPOLAR_EXCAVATION", workflowVariant: "multipolar-excavation" };
+  }
+
+  const last30Hits = LAST30DAYS_TRIGGERS.filter((t) => matchesTerm(norm, t)).length;
+  if (last30Hits >= 1) {
+    return { mode: "LAST30DAYS_PULSE", workflowVariant: "last30days-pulse" };
   }
 
   const academicHits = ACADEMIC_TRIGGERS.filter((t) => matchesTerm(norm, t)).length;
@@ -276,6 +292,21 @@ export function computeTemporalStrategy(rawPrompt, mode) {
       cutoff_applied: false,
       cutoff_justification:
         "Escavacao Multipolar e Small-Web exige todas as 5 trilhas: consenso contemporaneo, ciencia forense, comunidades, arqueologia pré-SEO e fontes locais em 15+ idiomas originais."
+    };
+  }
+
+  if (mode === "LAST30DAYS_PULSE") {
+    const startDate = new Date(Date.now() - 30 * 86400 * 1000).toISOString().slice(0, 10);
+    return {
+      lanes_enabled: [
+        "LANE_B_CONTEMPORARY",
+        "LANE_C_OFFICIAL_VALIDATION",
+        "LANE_F_REALTIME_30D_PULSE"
+      ],
+      cutoff_applied: true,
+      cutoff_date: startDate,
+      cutoff_justification:
+        `Pulso em tempo real dos ultimos 30 dias (ancorado a partir de ${startDate}) combinando Reddit, HN, Polymarket, YouTube, GitHub, Bluesky e validacao primaria.`
     };
   }
 
@@ -561,6 +592,46 @@ function buildSubQuestions(cleanTopic, mode, geoScope, currentYear, temporalStra
         }
       ];
 
+    case "LAST30DAYS_PULSE":
+      return [
+        {
+          id: "SQ-01",
+          question: `Qual e o consenso real e o que comunidades tecnicas/usuarios estao votando e discutindo nos ultimos 30 dias sobre ${cleanTopic}?`,
+          priority_tier: "TIER_2",
+          perspective: "realtime_social_pulse",
+          queries: [
+            { query: `${cleanTopic} site:reddit.com OR site:news.ycombinator.com OR site:github.com`, channel: "last30days_communities" }
+          ]
+        },
+        {
+          id: "SQ-02",
+          question: `O que mercados de previsao (Polymarket), sinais de contratacao ou dados financeiros indicam com dinheiro em jogo sobre ${cleanTopic}?`,
+          priority_tier: "TIER_1",
+          perspective: "primary_official",
+          queries: [
+            { query: `${cleanTopic} polymarket odds market probability hiring signals`, channel: "last30days_markets" }
+          ]
+        },
+        {
+          id: "SQ-03",
+          question: `Quais criadores no YouTube, Bluesky e redes sociais publicaram relatos praticos (filtrados contra SEO slop) sobre ${cleanTopic}?`,
+          priority_tier: "TIER_3",
+          perspective: "community_edge_cases",
+          queries: [
+            { query: `${cleanTopic} youtube review benchmark bluesky discussion`, channel: "last30days_video_social" }
+          ]
+        },
+        {
+          id: "SQ-04",
+          question: `Quais fontes primarias, changelogs ou documentos oficiais confirmam ou refutam o hype recente sobre ${cleanTopic}?`,
+          priority_tier: "TIER_1",
+          perspective: "adversarial_dissent",
+          queries: [
+            { query: `${cleanTopic} official changelog release notes criticism benchmark`, channel: "primary_grounding" }
+          ]
+        }
+      ];
+
     case "DEEP_RESEARCH":
     default:
       return [
@@ -641,11 +712,13 @@ export async function buildResearchPlan(rawPrompt, options = {}) {
   const isMultiWave =
     mode === "DEEP_RESEARCH" ||
     mode === "JOURNALISTIC_INVESTIGATION" ||
-    mode === "MULTIPOLAR_EXCAVATION";
+    mode === "MULTIPOLAR_EXCAVATION" ||
+    mode === "LAST30DAYS_PULSE";
   const usesParallelAgents =
     mode === "DEEP_RESEARCH" ||
     mode === "JOURNALISTIC_INVESTIGATION" ||
     mode === "MULTIPOLAR_EXCAVATION" ||
+    mode === "LAST30DAYS_PULSE" ||
     (mode !== "QUICK_RESEARCH" && subQuestions.length >= 3 && options.allowParallel !== false);
 
   const requiredEvidenceMap = {
@@ -663,6 +736,12 @@ export async function buildResearchPlan(rawPrompt, options = {}) {
       "technical_community",
       "small_web_archaeology",
       "multipolar_local_source"
+    ],
+    LAST30DAYS_PULSE: [
+      "social_community_pulse",
+      "prediction_market_odds",
+      "technical_community",
+      "primary_document"
     ]
   };
 
@@ -706,7 +785,9 @@ export async function buildResearchPlan(rawPrompt, options = {}) {
           ? ["api.crossref.org", "api.openalex.org", "scielo.br", "arxiv.org"]
           : mode === "MULTIPOLAR_EXCAVATION"
             ? ["retractionwatch.com", "tumblr.com", "blogspot.com", "web.archive.org", "15+ Jurisdicoes Nativas & Sul Global"]
-            : ["Documentação Oficial Primária", "Repositórios Institucionais", "Bases Públicas Verificáveis"],
+            : mode === "LAST30DAYS_PULSE"
+              ? ["reddit.com", "hn.algolia.com", "gamma-api.polymarket.com", "youtube.com", "github.com", "bsky.app"]
+              : ["Documentação Oficial Primária", "Repositórios Institucionais", "Bases Públicas Verificáveis"],
     inclusion_criteria: [
       "Fontes com autoria/instituição identificável, URL verificável e data explícita ou inferível por registro oficial.",
       "Corroboração por no mínimo 2 origens editoriais independentes para afirmações materiais (ou marcação explícita [single-source])."
@@ -734,7 +815,8 @@ export async function buildResearchPlan(rawPrompt, options = {}) {
         "FACT_CHECKING",
         "DEEP_RESEARCH",
         "JOURNALISTIC_INVESTIGATION",
-        "MULTIPOLAR_EXCAVATION"
+        "MULTIPOLAR_EXCAVATION",
+        "LAST30DAYS_PULSE"
       ].includes(mode),
       use_deslop_classifier: true
     }
@@ -758,6 +840,25 @@ export async function buildResearchPlan(rawPrompt, options = {}) {
     };
   }
 
+  if (mode === "LAST30DAYS_PULSE") {
+    const rawDays = Number(options.days || 30);
+    const pulseDays = Number.isFinite(rawDays) && rawDays > 0 ? Math.min(Math.max(Math.round(rawDays), 1), 365) : 30;
+    const pulseSources =
+      typeof options.sources === "string" && options.sources.trim().length > 0
+        ? options.sources.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean)
+        : [...DEFAULT_PULSE_SOURCES];
+    const compMatch = cleanPrompt.match(/^(.+?)\s+(?:vs\.?|versus)\s+(.+)$/i);
+    plan.last30days_config = {
+      days: pulseDays,
+      depth: "default",
+      sources: pulseSources,
+      ...(compMatch && compMatch[1]?.trim() && compMatch[2]?.trim()
+        ? { comparative_entities: [compMatch[1].trim(), compMatch[2].trim()] }
+        : {}),
+      clean_room: cleanRoomIsolation
+    };
+  }
+
   return plan;
 }
 
@@ -774,13 +875,15 @@ if (invokedDirectly) {
       geo: { type: "string" },
       "clean-room": { type: "boolean", default: false },
       jurisdictions: { type: "string" },
+      days: { type: "string" },
+      sources: { type: "string" },
       help: { type: "boolean", short: "h", default: false }
     }
   });
 
   if (values.help || positionals.length === 0) {
     process.stdout.write(
-      "Usage: node scripts/orchestrate.mjs [plan|detect] \"<research prompt>\" [--mode QUICK_RESEARCH|DEEP_RESEARCH|MULTIPOLAR_EXCAVATION|...] [--clean-room] [--jurisdictions DE,BR,...]\n"
+      "Usage: node scripts/orchestrate.mjs [plan|detect] \"<research prompt>\" [--mode QUICK_RESEARCH|DEEP_RESEARCH|MULTIPOLAR_EXCAVATION|LAST30DAYS_PULSE|...] [--clean-room] [--jurisdictions DE,BR,...] [--days 30] [--sources reddit,hn,polymarket]\n"
     );
     process.exitCode = values.help ? 0 : 1;
   } else {
@@ -797,7 +900,9 @@ if (invokedDirectly) {
         audience: values.audience,
         geographicScope: values.geo,
         cleanRoom: values["clean-room"],
-        jurisdictions: values.jurisdictions
+        jurisdictions: values.jurisdictions,
+        days: values.days,
+        sources: values.sources
       });
       process.stdout.write(`${JSON.stringify(plan, null, 2)}\n`);
     }

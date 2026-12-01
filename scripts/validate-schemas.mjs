@@ -169,6 +169,16 @@ export function auditEvidenceEpistemics(ledger) {
         `${item.id}: ontological_type "RELATO" cannot be assigned evidence_grade "A".`
       );
     }
+
+    if (
+      (item.source_category === "social_pulse" || item.excavation_stratum === "realtime_pulse_30d") &&
+      item.ontological_type === "RELATO" &&
+      (item.evidence_grade === "A" || item.evidence_grade === "B")
+    ) {
+      epistemicViolations.push(
+        `${item.id}: social_pulse/realtime_pulse_30d RELATO cannot be assigned evidence_grade "${item.evidence_grade}" (capped at "C" or "D").`
+      );
+    }
   }
 
   const trueIndependentOriginsCount = seenOrigins.size;
@@ -246,6 +256,42 @@ export function auditMultipolarReport(report) {
     valid: schemaErrors.length === 0 && multipolarViolations.length === 0,
     schemaErrors,
     multipolarViolations
+  };
+}
+
+/**
+ * Audits a Layer 9 / Mode 12 LAST30DAYS_PULSE final report.
+ */
+export function auditPulseReport(report) {
+  const schema = loadNamedSchema("report");
+  const schemaErrors = validateJsonAgainstSchema(report, schema);
+  const pulseViolations = [];
+
+  if (report?.mode === "LAST30DAYS_PULSE") {
+    const ps = report.pulse_summary;
+    if (!ps || typeof ps !== "object") {
+      pulseViolations.push("LAST30DAYS_PULSE requires pulse_summary object.");
+    } else {
+      if (typeof ps.window_days !== "number" || ps.window_days < 1 || ps.window_days > 365) {
+        pulseViolations.push("LAST30DAYS_PULSE pulse_summary.window_days must be between 1 and 365.");
+      }
+      if (!Array.isArray(ps.platforms_covered) || ps.platforms_covered.length < 2) {
+        pulseViolations.push(
+          "LAST30DAYS_PULSE requires cross-platform synthesis covering >= 2 distinct platforms."
+        );
+      }
+      if (typeof ps.cross_platform_consensus !== "string" || ps.cross_platform_consensus.trim().length < 15) {
+        pulseViolations.push(
+          "LAST30DAYS_PULSE requires pulse_summary.cross_platform_consensus (>= 15 chars)."
+        );
+      }
+    }
+  }
+
+  return {
+    valid: schemaErrors.length === 0 && pulseViolations.length === 0,
+    schemaErrors,
+    pulseViolations
   };
 }
 
@@ -413,6 +459,12 @@ if (invokedDirectly) {
     const file = process.argv[3];
     const data = JSON.parse(readFileSync(resolve(file), "utf-8"));
     const res = auditMultipolarReport(data);
+    process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
+    process.exitCode = res.valid ? 0 : 1;
+  } else if (cmd === "report-pulse") {
+    const file = process.argv[3];
+    const data = JSON.parse(readFileSync(resolve(file), "utf-8"));
+    const res = auditPulseReport(data);
     process.stdout.write(`${JSON.stringify(res, null, 2)}\n`);
     process.exitCode = res.valid ? 0 : 1;
   }

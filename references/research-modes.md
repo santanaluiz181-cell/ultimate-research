@@ -21,6 +21,7 @@
 | **MODE 9: HYPERRESEARCH DRACO** | 3 a 8 (`flash_lite`/`flash`, 3+ ondas) | Cofre + OA + Ensemble | Bases Open-Access (Europe PMC, Unpaywall, CrossRef, OpenAlex, CORE) | Completa (`citecheck`) | Reaproveitar cofre persistente (`vault.mjs`); sintetizar com Triple-Draft Ensemble. |
 | **MODE 10: ELEPHANT-GOLDFISH** | 3 Goldfish (`flash_lite`, contexto zero) | Auditoria Cega | Evidencias brutas submetidas a mutacao de polaridade, numeros e causa | Adversarial Puro | Proibido passar justificativas da Queen ao cardume Goldfish; falhar se mutacao nao for detectada. |
 | **MODE 11: MULTIPOLAR EXCAVATION** | 3 a 5 (`flash_lite`, 2-3 ondas) | Lanes A, B, C + D (Small Web) + E (Poliglota) | Surface + Cui Bono, ciencia forense, comunidades, Tumblr/Blogger/Wayback e 15+ paises + Sul Global + Arabe | Tripartido `A-D` + Delta EUA | Clean-Room obrigatorio (`--clean-room`), citacao original+traducao e Steelman minoritario. |
+| **MODE 12: LAST30DAYS PULSE** | Motor local Python 3.12+ + 1-3 scouts | Lanes B + C + F (Pulso 30 Dias) | Reddit, HN, Polymarket, YouTube, GitHub, Bluesky, Web (+ BYOK opcional X/TikTok/IG) | Anti-Slop + Teto `RELATO` C | `--no-browser-cookies` padrao; posts sociais jamais recebem Grau A/B sem fonte primaria. |
 
 ---
 
@@ -93,3 +94,8 @@
 - **Gatilho:** Temas sujeitos a bolha de SEO anglofona, conflito de interesses, vies norte-americano ou ausencia de dados em portugues/ingles.
 - **Topologia:** Clean-Room Isolation (`--clean-room`), Etapa 0 (`1 Dominante + 2 Rivais + Lexico Nativo`), Estratos 1..5 (`Surface + Cui Bono`, `Ciencia + Retratacoes`, `Comunidades`, `Small Web Tumblr/Blogger/Wayback`, `15+ Jurisdicoes + Sul Global + Arabe`) e Estrato 6 (`FATO | INTERPRETACAO | RELATO`, Graus `A-D`, `O Que Muda Fora dos EUA`, `Steelman Minoritario`).
 - **Referencia:** `workflows/multipolar-excavation.md` e `references/multipolar-polyglot-excavation.md`.
+
+### MODE 12: LAST30DAYS PULSE (Pulso Social, Comunitario & Mercados nos Ultimos 30 Dias)
+- **Gatilho:** Tendencias recentes (ultimos 7-30 dias), comparativos `A vs B`, sentimento em Reddit/HN/YouTube/GitHub/Bluesky, odds do Polymarket, hiring signals ou watchlist recorrente.
+- **Topologia:** Motor embutido `engines/last30days` (`mvanhorn/last30days-skill` v4.8.1 MIT, pure Python 3.12+ stdlib) via `scripts/last30days-bridge.mjs` + triagem `SlopClassifier` + teto `RELATO` Grau C + confronto com fonte primaria.
+- **Referencia:** `workflows/last30days-pulse.md` e `references/last30days-pulse-engine.md`.

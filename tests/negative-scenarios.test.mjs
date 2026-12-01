@@ -26,6 +26,13 @@ const {
   buildResearchPlan
 } = await import(pathToFileURL(orchestratePath).href);
 const { searchVault } = await import(pathToFileURL(vaultPath).href);
+const last30Path = resolve(__dirname, "../scripts/last30days-bridge.mjs");
+const {
+  resolveLast30DaysEngine,
+  runLast30DaysEngine,
+  filterLast30DaysPayload
+} = await import(pathToFileURL(last30Path).href);
+const { auditPulseReport } = await import(pathToFileURL(validatorPath).href);
 
 function makeCnj(n, a, j, tr, o) {
   const nStr = String(n).padStart(7, "0");
@@ -419,6 +426,123 @@ describe("Auditoria 2.3 SUPERUPGRADE - Portoes Multipolares, Small Web & Clean-R
     assert.deepEqual(vaultRes.results, []);
     if (!vaultExistedBefore) {
       assert.equal(existsSync(resolve(__dirname, "../research/vault-index.json")), false);
+    }
+  });
+});
+
+describe("Auditoria 2.4 SUPERUPGRADE - Layer 9 /last30days Pulse & Epistemic Gates", () => {
+  it("Cenário 16: social_pulse / realtime_pulse_30d RELATO graduado A ou B deve ser rejeitado", () => {
+    for (const grade of ["A", "B"]) {
+      const ledger = makeBaseEvidenceLedger({
+        source_category: "social_pulse",
+        excavation_stratum: "realtime_pulse_30d",
+        ontological_type: "RELATO",
+        evidence_grade: grade
+      });
+      const res = auditEvidenceEpistemics(ledger);
+      assert.equal(res.valid, false, `grade ${grade} must be rejected`);
+      assert.ok(res.epistemicViolations.some((v) => v.includes("RELATO")));
+    }
+    const capped = makeBaseEvidenceLedger({
+      source_category: "social_pulse",
+      excavation_stratum: "realtime_pulse_30d",
+      ontological_type: "RELATO",
+      evidence_grade: "C"
+    });
+    const cappedRes = auditEvidenceEpistemics(capped);
+    assert.deepEqual(cappedRes.schemaErrors, []);
+    assert.deepEqual(cappedRes.epistemicViolations, []);
+    assert.equal(cappedRes.valid, true);
+  });
+
+  it("Cenário 17: relatório LAST30DAYS_PULSE sem pulse_summary ou com < 2 plataformas falha; completo passa", () => {
+    const summary = {
+      window_days: 30,
+      platforms_covered: ["reddit", "polymarket", "hn"],
+      total_items_audited: 120,
+      slop_filtered_count: 14,
+      cross_platform_consensus: "Reddit and HN converge on stability gains; Polymarket prices 62% odds."
+    };
+    const missing = auditPulseReport(makeBaseMultipolarReport({ mode: "LAST30DAYS_PULSE" }));
+    assert.equal(missing.valid, false);
+
+    const oneOnly = auditPulseReport(
+      makeBaseMultipolarReport({
+        mode: "LAST30DAYS_PULSE",
+        pulse_summary: { ...summary, platforms_covered: ["reddit"] }
+      })
+    );
+    assert.equal(oneOnly.valid, false);
+    assert.ok(oneOnly.pulseViolations.some((v) => v.includes("2 distinct platforms")));
+
+    const good = auditPulseReport(
+      makeBaseMultipolarReport({ mode: "LAST30DAYS_PULSE", pulse_summary: summary })
+    );
+    assert.deepEqual(good.schemaErrors, []);
+    assert.deepEqual(good.pulseViolations, []);
+    assert.equal(good.valid, true);
+  });
+
+  it("Cenário 18: orchestrate roteia para LAST30DAYS_PULSE e emite plano válido no schema", async () => {
+    const q = "o que estao falando nos ultimos 30 dias no reddit e polymarket sobre Claude Code vs Codex";
+    const detected = detectResearchMode(q);
+    assert.equal(detected.mode, "LAST30DAYS_PULSE");
+    const plan = await buildResearchPlan(q, { cleanRoom: true });
+    assert.deepEqual(validateJsonAgainstSchema(plan, loadNamedSchema("research-plan")), []);
+    assert.equal(plan.mode, "LAST30DAYS_PULSE");
+  });
+
+  it("Cenário 19: bridge last30days diagnostica motor vendorizado, sem cookies e triagem com cap Grau C", async () => {
+    const info = resolveLast30DaysEngine();
+    assert.equal(info.installed, true);
+    assert.equal(info.license, "MIT");
+
+    if (info.python312Ready) {
+      const res = runLast30DaysEngine(["--diagnose"], { noPersist: true });
+      assert.equal(res.ok, true, res.stderr);
+      assert.ok(res.commandArgs.includes("--no-browser-cookies"));
+      assert.equal(res.parsedJson?.safe, true);
+      assert.equal(res.parsedJson?.browser_cookies?.reads_values, false);
+    }
+
+    const payload = {
+      reddit: [
+        {
+          title: "Field report after 3 weeks",
+          url: "https://www.reddit.com/r/ClaudeAI/comments/abc/x/",
+          text: "Measured 212ms p95 after upgrading to v2.1 on a 3 node cluster.",
+          score: 99999,
+          num_comments: 5000
+        }
+      ],
+      x: [
+        {
+          title: "Thread",
+          url: "https://x.com/someone/status/1",
+          text: "Benchmarked both agents on my repo; resume flag saved 20 minutes.",
+          likes: 100000
+        }
+      ],
+      polymarket: [
+        { title: "Will X ship by June?", url: "https://polymarket.com/event/x", text: "Odds 62% yes", probability: 0.62 }
+      ],
+      web: [
+        {
+          title: "Ultimate Guide 2026",
+          url: "https://codegrepper.com/code-examples/foo",
+          text: "In today's fast-paced digital landscape, let's dive deep."
+        }
+      ]
+    };
+    const out = await filterLast30DaysPayload(payload);
+    assert.ok(out.triaged.stats.slopFilteredCount >= 1);
+    assert.equal(out.triaged.stats.hasPredictionMarketSignal, true);
+    for (const item of out.triaged.kept) {
+      if (item.platform === "reddit" || item.platform === "x") {
+        assert.equal(item.ontologicalType, "RELATO");
+        assert.ok(!["A", "B"].includes(item.evidenceGrade));
+      }
+      if (item.platform === "polymarket") assert.equal(item.ontologicalType, "FATO");
     }
   });
 });

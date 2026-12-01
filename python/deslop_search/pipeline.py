@@ -16,8 +16,12 @@ from .models import (
     DorkOptions,
     FilterBatchReport,
     FilteredSearchResult,
+    Last30DaysPulseOptions,
+    Last30DaysPulsePlan,
     MultipolarExcavationOptions,
     MultipolarExcavationPlan,
+    PulseTriageReport,
+    RawPulseItem,
     RawSearchResult,
     SlopClassification,
     SplitHorizonQueryPlan,
@@ -25,6 +29,7 @@ from .models import (
     VerticalRoute,
 )
 from .multipolar import build_multipolar_excavation_plan
+from .pulse import build_last30days_pulse_plan, triage_pulse_items
 from .router import CommunityRouter
 from .split_horizon import (
     CANONICAL_HEADING,
@@ -77,6 +82,26 @@ class DeslopSearch:
         options: MultipolarExcavationOptions | None = None,
     ) -> MultipolarExcavationPlan:
         return build_multipolar_excavation_plan(query, options, self.dorks)
+
+    def plan_pulse(
+        self,
+        topic: str,
+        options: Last30DaysPulseOptions | None = None,
+    ) -> Last30DaysPulsePlan:
+        return build_last30days_pulse_plan(topic, options)
+
+    def triage_pulse(
+        self,
+        items: list[RawPulseItem],
+        max_slop_score: float = 0.59,
+        drop_suspicious: bool = False,
+    ) -> PulseTriageReport:
+        return triage_pulse_items(
+            items,
+            max_slop_score=max_slop_score,
+            drop_suspicious=drop_suspicious,
+            classifier=self.classifier,
+        )
 
     def build_routes(
         self, query: str, options: DorkOptions | None = None
@@ -477,6 +502,12 @@ def deslop_excavate(
     query: str, options: MultipolarExcavationOptions | None = None
 ) -> MultipolarExcavationPlan:
     return _DEFAULT_ENGINE.excavate_multipolar(query, options)
+
+
+def deslop_pulse(
+    topic: str, options: Last30DaysPulseOptions | None = None
+) -> Last30DaysPulsePlan:
+    return _DEFAULT_ENGINE.plan_pulse(topic, options)
 
 
 def classify_slop(text: str, title: str = "", url: str = "") -> SlopClassification:

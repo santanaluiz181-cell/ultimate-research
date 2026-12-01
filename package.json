@@ -1,7 +1,7 @@
 {
   "name": "ultimate-research",
-  "version": "2.3.0",
-  "description": "The Ultimate Research Engine (SUPERUPGRADE v2.3): DRACO Deep Research Benchmark #1 (Score 77.7), Hyperresearch 16-step Tier-Adaptive Pipeline, Multipolar Polyglot & Small-Web Deep Excavation (Clean-Room, 15+ Jurisdictions, Global South, Arabic, Cui Bono, FATO/INTERPRETACAO/RELATO A-D, Minority Steelman), Persistent Zettelkasten Vault, Open-Access Recovery, Super Deslop Search, ARS Epistemic Verification, Elephant-Goldfish Adversarial Mutation Gates, and Google Research Harness².",
+  "version": "2.4.0",
+  "description": "The Ultimate Research Engine (SUPERUPGRADE v2.4): 9 Cognitive Layers & 12 Modes unifying DRACO #1 Deep Research (77.7), Persistent Zettelkasten Vault, Split-Horizon Anti-Slop Firewall, ARS Citation Verification, Elephant-Goldfish Zero-Context Adversarial Audit, Multipolar Polyglot & Small-Web Clean-Room Excavation (15+ Jurisdictions & Global South), and Embedded /last30days v4.8.1 Real-Time 30-Day Multi-Platform Pulse (Reddit, HN, Polymarket, YouTube, GitHub, Bluesky, Web).",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -24,6 +24,7 @@
   "files": [
     "dist",
     "data",
+    "engines",
     "references",
     "schemas",
     "scripts",
@@ -48,11 +49,19 @@
     "deslop": "node ./dist/cli.js",
     "research": "node ./dist/cli.js",
     "vault": "node scripts/vault.mjs",
-    "citecheck": "node scripts/vault.mjs citecheck"
+    "citecheck": "node scripts/vault.mjs citecheck",
+    "pulse": "node scripts/last30days-bridge.mjs",
+    "last30days": "node scripts/last30days-bridge.mjs"
   },
   "keywords": [
     "ultimate-research",
     "deep-research",
+    "last30days",
+    "polymarket",
+    "social-pulse",
+    "multipolar-research",
+    "small-web",
+    "clean-room",
     "perplexity-prompting",
     "elephant-goldfish",
     "google-harness",

@@ -96,7 +96,9 @@
               "independent",
               "critical_or_dissenting",
               "small_web_archive",
-              "multipolar_local"
+              "multipolar_local",
+              "social_pulse",
+              "prediction_market"
             ]
           },
           "supporting_excerpt": {
@@ -161,7 +163,8 @@
               "science_forensic",
               "communities",
               "small_web_archaeology",
-              "multipolar_local"
+              "multipolar_local",
+              "realtime_pulse_30d"
             ]
           },
           "jurisdiction": { "type": "string" },
@@ -180,7 +183,17 @@
               "NOT_APPLICABLE"
             ]
           },
-          "cui_bono": { "type": "string" }
+          "cui_bono": { "type": "string" },
+          "engagement_metrics": {
+            "type": "object",
+            "properties": {
+              "upvotes": { "type": "integer", "minimum": 0 },
+              "comments": { "type": "integer", "minimum": 0 },
+              "views": { "type": "integer", "minimum": 0 },
+              "probability": { "type": "number", "minimum": 0, "maximum": 1 }
+            },
+            "additionalProperties": false
+          }
         },
         "additionalProperties": false
       }

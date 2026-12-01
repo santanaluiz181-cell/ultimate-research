@@ -1,0 +1,8 @@
+{
+    "syncedAt":  "2026-12-01T00:10:34Z",
+    "license":  "MIT",
+    "notes":  "Optimized runtime subset: pure Python 3.12+ stdlib scripts/lib + MIT bird-search + compact operational references; demo media assets, fixtures, rust crates, and dev test scripts stripped.",
+    "upstreamRepo":  "mvanhorn/last30days-skill",
+    "upstreamVersion":  "4.8.1",
+    "upstreamCommit":  "28fc8d4f40f8a9b53278e562075b78fe333ee417"
+}

@@ -1,6 +1,7 @@
 import { SlopClassifier } from "./classifier.js";
 import { sanitizeRawQuery, TemporalDorkEngine } from "./dorks.js";
 import { buildMultipolarExcavationPlan } from "./multipolar.js";
+import { buildLast30DaysPulsePlan, triagePulseItems } from "./pulse.js";
 import { CommunityRouter } from "./router.js";
 import {
   analyzeHorizonDifferential,
@@ -16,8 +17,13 @@ import type {
   DorkOptions,
   FilterBatchReport,
   FilteredSearchResult,
+  Last30DaysPulseOptions,
+  Last30DaysPulsePlan,
   MultipolarExcavationOptions,
   MultipolarExcavationPlan,
+  PulseTriageOptions,
+  PulseTriageReport,
+  RawPulseItem,
   RawSearchResult,
   SlopClassification,
   SplitHorizonQueryPlan,
@@ -128,6 +134,20 @@ export class DeslopSearch {
     options: MultipolarExcavationOptions = {}
   ): MultipolarExcavationPlan {
     return buildMultipolarExcavationPlan(query, options, this.dorks);
+  }
+
+  public planPulse(
+    topic: string,
+    options: Last30DaysPulseOptions = {}
+  ): Last30DaysPulsePlan {
+    return buildLast30DaysPulsePlan(topic, options);
+  }
+
+  public triagePulse(
+    items: readonly RawPulseItem[],
+    options: PulseTriageOptions = {}
+  ): PulseTriageReport {
+    return triagePulseItems(items, options, this.classifier);
   }
 
   public buildRoutes(query: string, options: DorkOptions = {}): VerticalRoute[] {
@@ -578,6 +598,13 @@ export function deslopExcavate(
   options: MultipolarExcavationOptions = {}
 ): MultipolarExcavationPlan {
   return defaultInstance.excavateMultipolar(query, options);
+}
+
+export function deslopPulse(
+  topic: string,
+  options: Last30DaysPulseOptions = {}
+): Last30DaysPulsePlan {
+  return defaultInstance.planPulse(topic, options);
 }
 
 export function classifySlop(input: ClassifyInput): SlopClassification {

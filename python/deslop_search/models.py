@@ -45,6 +45,27 @@ MultipolarJurisdictionCode = Literal[
     "ARAB",
     "GLOBAL_SOUTH",
 ]
+PulseDepth = Literal["quick", "default", "deep"]
+PulseEmitFormat = Literal["compact", "json", "md", "html", "brief", "context"]
+PulseSourceName = Literal[
+    "reddit",
+    "hn",
+    "polymarket",
+    "youtube",
+    "github",
+    "bluesky",
+    "arxiv",
+    "techmeme",
+    "devto",
+    "v2ex",
+    "juejin",
+    "web",
+    "x",
+    "tiktok",
+    "instagram",
+    "linkedin",
+    "xiaohongshu",
+]
 
 
 @dataclass(frozen=True)
@@ -391,4 +412,123 @@ class MultipolarCoverageAuditResult:
             "nonUsJurisdictionsCount": self.non_us_jurisdictions_count,
             "globalSouthIncluded": self.global_south_included,
             "arabicIncluded": self.arabic_included,
+        }
+
+
+@dataclass(frozen=True)
+class Last30DaysPulseOptions:
+    days: int = 30
+    depth: PulseDepth = "default"
+    sources: tuple[PulseSourceName, ...] = ()
+    emit: PulseEmitFormat = "compact"
+    clean_room: bool = False
+    allow_browser_cookies: bool = False
+    hiring_signals: bool = False
+    competitors: bool = False
+    store: bool = False
+    subreddits: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Last30DaysPulsePlan:
+    protocol_version: str
+    upstream_engine: str
+    topic: str
+    days: int
+    depth: PulseDepth
+    is_comparative: bool
+    clean_room_isolation: bool
+    sources: list[PulseSourceName]
+    zero_key_sources: list[PulseSourceName]
+    optional_byok_sources: list[PulseSourceName]
+    cli_args: list[str]
+    epistemic_rules: list[str]
+    comparative_entities: tuple[str, str] | None = None
+
+    def to_dict(self) -> dict[str, Any]:
+        data: dict[str, Any] = {
+            "protocolVersion": self.protocol_version,
+            "upstreamEngine": self.upstream_engine,
+            "topic": self.topic,
+            "days": self.days,
+            "depth": self.depth,
+            "isComparative": self.is_comparative,
+            "cleanRoomIsolation": self.clean_room_isolation,
+            "sources": list(self.sources),
+            "zeroKeySources": list(self.zero_key_sources),
+            "optionalByokSources": list(self.optional_byok_sources),
+            "cliArgs": list(self.cli_args),
+            "epistemicRules": list(self.epistemic_rules),
+        }
+        if self.comparative_entities is not None:
+            data["comparativeEntities"] = list(self.comparative_entities)
+        return data
+
+
+@dataclass(frozen=True)
+class RawPulseItem:
+    platform: str
+    title: str
+    url: str
+    text: str
+    published_at: str | None = None
+    upvotes: int = 0
+    comments: int = 0
+    views: int = 0
+    probability: float | None = None
+    is_official_or_primary: bool = False
+
+
+@dataclass(frozen=True)
+class TriagedPulseItem:
+    platform: str
+    title: str
+    url: str
+    text: str
+    classification: SlopClassification
+    ontological_type: OntologicalClaimType
+    evidence_grade: EvidenceGrade
+    downgrade_reasons: list[str]
+    rank_score: float
+    published_at: str | None = None
+    upvotes: int = 0
+    comments: int = 0
+    views: int = 0
+    probability: float | None = None
+    is_official_or_primary: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        out: dict[str, Any] = {
+            "platform": self.platform,
+            "title": self.title,
+            "url": self.url,
+            "text": self.text,
+            "classification": self.classification.to_dict(),
+            "ontologicalType": self.ontological_type,
+            "evidenceGrade": self.evidence_grade,
+            "downgradeReasons": list(self.downgrade_reasons),
+            "rankScore": self.rank_score,
+            "upvotes": self.upvotes,
+            "comments": self.comments,
+            "views": self.views,
+            "isOfficialOrPrimary": self.is_official_or_primary,
+        }
+        if self.published_at is not None:
+            out["publishedAt"] = self.published_at
+        if self.probability is not None:
+            out["probability"] = self.probability
+        return out
+
+
+@dataclass(frozen=True)
+class PulseTriageReport:
+    kept: list[TriagedPulseItem]
+    discarded: list[TriagedPulseItem]
+    stats: dict[str, Any]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "kept": [item.to_dict() for item in self.kept],
+            "discarded": [item.to_dict() for item in self.discarded],
+            "stats": dict(self.stats),
         }

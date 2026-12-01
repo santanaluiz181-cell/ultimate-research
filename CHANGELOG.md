@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.4.0] - 2026-11-30 (SUPERUPGRADE: Embedded `/last30days` v4.8.1 Real-Time Pulse)
+
+### Added
+- **Layer 9 & Mode 12: Real-Time 30-Day Multi-Platform Pulse (`references/last30days-pulse-engine.md`, `workflows/last30days-pulse.md`)**:
+  - **Optimized Vendored Engine (`engines/last30days/`)**: Integrates `mvanhorn/last30days-skill` v4.8.1 (MIT license, pure Python 3.12+ stdlib with zero pip dependencies; stripped of 14 MB demo media/fixtures/rust crates) with full attribution and `UPSTREAM_VERSION.json`.
+  - **Zero-Key Live Platforms Out-of-the-Box**: Queries **Reddit** (public JSON + real upvotes/top comments enrichment), **Hacker News** (Algolia), **Polymarket** (Gamma real-money prediction odds), **YouTube** (`yt-dlp` search & transcripts), **GitHub**, **Bluesky**, **arXiv**, **dev.to**, **V2EX**, **Juejin**, and **Keyless Web** plus optional BYOK adapters (`X/Twitter`, `TikTok`, `Instagram`, `Brave`, `Perplexity`, `OpenAI`, `xAI`).
+  - **Privacy-First Bridge & Anti-Slop Fusion (`scripts/last30days-bridge.mjs`)**: Always passes `--no-browser-cookies` by default, isolates Clean-Room runs (`--no-research-persistence`, `LAST30DAYS_MEMORY_DIR=""`), wraps `watchlist.py` and `briefing.py`, and pipes JSON payloads through `SlopClassifier` + `gradeEvidenceClaim` (capping social `RELATO` strictly at Grade `C` while preserving primary `FATO` and Polymarket signals).
+  - **Full TS/Python/CLI/MCP/Schema Parity**: Added `src/pulse.ts` & `python/deslop_search/pulse.py` (`buildLast30DaysPulsePlan`, `triagePulseItems`, `deslopPulse`), `deslop pulse` / `python -m deslop_search pulse` CLI subcommands, `deslop_last30days_pulse` MCP tool, `LAST30DAYS_PULSE` mode detection in `scripts/orchestrate.mjs`, `last30daysEngine` diagnostics in `scripts/env-check.mjs`, and `auditPulseReport` / `report-pulse` epistemic validation in `scripts/validate-schemas.mjs`.
+  - **Complete 9-Layer / 12-Mode Documentation Inventory**: Upgraded `README.md`, `README.pt-BR.md`, and `README.zh-CN.md` with a complete feature showcase of every layer, mode, CLI command, and quality gate in `ultimate-research`.
+
+---
+
 ## [2.3.0] - 2026-11-23 (SUPERUPGRADE)
 
 ### Added

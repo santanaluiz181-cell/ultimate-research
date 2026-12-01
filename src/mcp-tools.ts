@@ -2,8 +2,12 @@ import { DeslopSearch } from "./pipeline.js";
 import type {
   CommunityProfile,
   DorkOptions,
+  Last30DaysPulseOptions,
   MultipolarExcavationOptions,
   MultipolarJurisdictionCode,
+  PulseDepth,
+  PulseEmitFormat,
+  PulseSourceName,
   RawSearchResult,
   SearchEngine,
   TemporalEra
@@ -162,6 +166,26 @@ export const DESLOP_AGENT_TOOLS: readonly AgentToolDefinition[] = [
       },
       required: ["query"]
     }
+  },
+  {
+    name: "deslop_last30days_pulse",
+    description:
+      "Builds a privacy-safe (--no-browser-cookies) Layer 9 / Mode 12 last30days v4.8.1 Real-Time 30-Day Multi-Platform Pulse execution plan across Reddit, HN, Polymarket, YouTube, GitHub, Bluesky, Web, and optional BYOK social adapters with anti-slop and ontological Grade C capping.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        topic: { type: "string", description: "Topic or 'A vs B' comparative query." },
+        days: { type: "integer", default: 30, minimum: 1, maximum: 365 },
+        depth: { type: "string", enum: ["quick", "default", "deep"], default: "default" },
+        sources: { type: "array", items: { type: "string" } },
+        emit: { type: "string", enum: ["compact", "json", "md", "html", "brief", "context"], default: "compact" },
+        clean_room: { type: "boolean", default: false },
+        hiring_signals: { type: "boolean", default: false },
+        competitors: { type: "boolean", default: false },
+        subreddits: { type: "array", items: { type: "string" } }
+      },
+      required: ["topic"]
+    }
   }
 ];
 
@@ -302,6 +326,36 @@ export function executeDeslopTool(toolName: string, rawArgs: unknown): unknown {
         opts.engine = rawArgs["engine"] as SearchEngine;
       }
       return engineInstance.excavateMultipolar(query, opts);
+    }
+
+    case "deslop_last30days_pulse": {
+      const topic = typeof rawArgs["topic"] === "string" ? rawArgs["topic"] : "";
+      const opts: Last30DaysPulseOptions = {};
+      if (typeof rawArgs["days"] === "number") {
+        opts.days = rawArgs["days"];
+      }
+      if (typeof rawArgs["depth"] === "string") {
+        opts.depth = rawArgs["depth"] as PulseDepth;
+      }
+      if (Array.isArray(rawArgs["sources"])) {
+        opts.sources = rawArgs["sources"].map((s) => String(s).trim().toLowerCase()) as PulseSourceName[];
+      }
+      if (typeof rawArgs["emit"] === "string") {
+        opts.emit = rawArgs["emit"] as PulseEmitFormat;
+      }
+      if (typeof rawArgs["clean_room"] === "boolean") {
+        opts.cleanRoom = rawArgs["clean_room"];
+      }
+      if (typeof rawArgs["hiring_signals"] === "boolean") {
+        opts.hiringSignals = rawArgs["hiring_signals"];
+      }
+      if (typeof rawArgs["competitors"] === "boolean") {
+        opts.competitors = rawArgs["competitors"];
+      }
+      if (Array.isArray(rawArgs["subreddits"])) {
+        opts.subreddits = rawArgs["subreddits"].map((s) => String(s));
+      }
+      return engineInstance.planPulse(topic, opts);
     }
 
     default:
